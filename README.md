@@ -95,14 +95,16 @@ api-discovery-server/
 
 All environment-backed properties in `src/main/resources/application.properties` provide dev-ready defaults, so the server runs zero-config out of the box.
 
+Assuming you are already inside the `deployment/dev` directory:
+
 1. Copy the development environment template:
    - **macOS / Linux:**
      ```bash
-     cp deployment/dev/.env.example deployment/dev/.env
+     cp .env.example .env
      ```
    - **Windows (PowerShell):**
      ```powershell
-     Copy-Item deployment/dev/.env.example deployment/dev/.env
+     Copy-Item .env.example .env
      ```
 2. Open the project in your IDE (e.g., IntelliJ IDEA) and configure the run configuration for `ApiDiscoveryServerApplication` to load `deployment/dev/.env`.
 3. Run `ApiDiscoveryServerApplication`.
