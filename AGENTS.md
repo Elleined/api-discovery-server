@@ -26,8 +26,3 @@ Instructions for AI coding agents working in `api-discovery-server`.
 - Keep `deployment/prod/docker-compose.yaml` hardened: non-root (`UID`/`GID`), `read_only: true`, `no-new-privileges:true`, `cap_drop: [ALL]`, `/tmp` tmpfs, resource limits, and `json-file` log rotation.
 - Do not change the default Eureka port (`8761`) without explicitly coordinating discovery clients.
 - Do not add Springdoc OpenAPI unless custom REST controllers are introduced.
-
-## Testing & Skills
-
-- Test dependencies use JUnit 5 with modular Spring Boot 4 `*-test` starters (`spring-boot-starter-test`, `spring-boot-starter-actuator-test`, `spring-boot-starter-webmvc-test`, `spring-boot-starter-validation-test`, and `junit-platform-launcher`).
-- Companion project skills are installed under `.agents/skills/` (e.g., `java-springboot`, `spring-boot-testing`, `java-junit`, `springboot-security`). Read the relevant skill before making significant changes.
