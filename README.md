@@ -2,13 +2,35 @@
 
 A Spring Cloud Netflix Eureka Server for dynamic service registration and discovery across Spring Boot microservices, running on Java 25 with virtual threads and a hardened production Docker Compose setup.
 
+## Why We Need This & How It Works
+
+### Why Do We Need a Discovery Server?
+
+In a microservices architecture, services can scale up to many instances running on dynamic hosts and ports. Hardcoding every instance's address in configuration files or load balancers quickly becomes error-prone and difficult to maintain.
+
+A discovery server acts as a central, live registry of all running service instances so microservices can find each other by **service name** instead of fixed URLs.
+
+### How It Works
+
+1. **Service Registration:** When a microservice (Eureka client) starts up, it registers itself with this discovery server using its application name, host, and port.
+2. **Heartbeats & Health Tracking:** Each registered instance sends periodic heartbeats to signal that it is still `UP`. If an instance stops sending heartbeats, the server eventually evicts it from the registry.
+3. **Service Lookup & Load Balancing:** Calling services (or API gateways / load balancers) fetch the live registry from this server and distribute requests across the healthy instances of the target service.
+
+### How to Use It
+
+1. Start this discovery server (see Development or Production setup below).
+2. Configure each Spring Boot microservice client with the Eureka server URL (replace host/port if running remotely or on a non-default port):
+   ```properties
+   eureka.client.service-url.defaultZone=http://localhost:8761/eureka/
+   ```
+3. Start your microservices — they will register automatically and appear on the Eureka Dashboard at `http://localhost:8761`.
+
 ## Tech Stack
 
 - **Java:** 25 (Eclipse Temurin)
 - **Framework:** Spring Boot 4.2.0 & Spring Cloud 2026.0.0 (`spring-cloud-starter-netflix-eureka-server`)
 - **Build Tool:** Gradle Wrapper 9.9.4 (Groovy DSL)
 - **Key Libraries:** Spring Boot Actuator, Spring Boot Validation, Caffeine 3.2.3
-- **Static Analysis:** Error Prone 4.4.0 & NullAway 0.14.4 (JSpecify mode)
 - **Containerization:** Docker (multi-stage JDK 25 build / JRE 25 Alpine runtime) & Docker Compose
 
 ## Prerequisites
@@ -107,19 +129,20 @@ eureka.client.service-url.defaultZone=http://localhost:8761/eureka/
 
 ## Setup & Running in Production Mode (Docker)
 
+Assuming you are already inside the `deployment/prod` directory:
+
 1. Copy the production environment template:
    ```bash
-   cp deployment/prod/.env.example deployment/prod/.env
+   cp .env.example .env
    ```
-2. Review and update `deployment/prod/.env`:
+2. Review and update `.env`:
    - `PORT=8761` (required)
    - `ALLOWED_ORIGINS=...` (required, comma-separated with no spaces)
    - `IMAGE_TAG=latest`
    - `LOG_LEVEL=INFO`
    - `UID` and `GID`: check your host user IDs with `id -u` and `id -g` (required for running the hardened non-root `read_only: true` container)
-3. Pull and start the container from `deployment/prod/`:
+3. Pull and start the container:
    ```bash
-   cd deployment/prod
    docker compose pull
    docker compose up -d
    ```

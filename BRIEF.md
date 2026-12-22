@@ -13,7 +13,6 @@
 ## Key Design Decisions
 
 - **Java 25 + Spring Boot 4.2.0 + Spring Cloud 2026.0.0 + Virtual Threads:** Running on Spring Framework 7.1 and Apache Tomcat 11 with virtual threads enabled.
-- **Error Prone + NullAway (JSpecify):** Enforced at compile time on `com.elleined.api_discovery_server`.
 - **Self-preservation as standalone registry:** `fetch-registry=false` and `register-with-eureka=false` prevent the server from attempting to register with itself.
 - **Hardened production Docker Compose:** Multi-stage Alpine build (`jdk` -> `jre`), non-root user, read-only root filesystem, dropped Linux capabilities, tmpfs `/tmp`, resource limits, and `wget -q -O /dev/null` healthcheck against `127.0.0.1`.
 - **Zero-config local dev:** All env-backed settings in `application.properties` fall back to sensible defaults (`PORT:8761`, `LOG_LEVEL:DEBUG`, standard frontend `ALLOWED_ORIGINS`).

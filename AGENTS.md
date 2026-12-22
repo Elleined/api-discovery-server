@@ -10,7 +10,6 @@ Instructions for AI coding agents working in `api-discovery-server`.
 - **Build & verify:**
   - Windows: `.\gradlew.bat build --no-daemon`
   - macOS / Linux: `./gradlew build --no-daemon`
-- **Static analysis:** Error Prone `4.4.0` + NullAway `0.14.4` (JSpecify mode, `ERROR` severity) scoped to `com.elleined.api_discovery_server`. NullAway is disabled on test compilation tasks.
 
 ## Architecture & Conventions
 
