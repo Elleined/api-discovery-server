@@ -1,33 +1,160 @@
-Discovery Server for your Microservices
+# API Discovery Server
 
-# What is client side discovery service
-- It is registry where all your microservices intances are running it keeps track of what server is down and what server is up dynamically
-that you dont need  manually configure yourself. You can think of as when your microservice starts it is running in port 8080 by default
-but what if are scaling your server that you now have 100 instances of your microservice that are running in different ports and the ports
-are random configuring it will be a hussle since you dont know what port it will run hence discovery service is the solution it automatically
-registers your microservices intances by the time you start it.
+A Spring Cloud Netflix Eureka Server for dynamic service registration and discovery across Spring Boot microservices, running on Java 25 with virtual threads and a hardened production Docker Compose setup.
 
-# How to setup discovery service 
-- Luckily for you this repo is already a discovery service you will just start this and voila!! that's it you have discovery service.
+## Tech Stack
 
-# What is Load Balancer
-- Suppose you have 100 instances of your microservice are running and you want every request is distributed in different instances to reduce the
-load in one instance this is where load balancer will take action it will balance all the load in different servers to handle all the request. Sometimes
-it will direct the request in instances no.1 or sometimes in instance no.2 it will check what instance is available to handle the request.
+- **Java:** 25 (Eclipse Temurin)
+- **Framework:** Spring Boot 3.5.16 & Spring Cloud 2025.0.0 (`spring-cloud-starter-netflix-eureka-server`)
+- **Build Tool:** Gradle Wrapper 9.9.4 (Groovy DSL)
+- **Key Libraries:** Spring Boot Actuator, Spring Boot Validation, Caffeine 3.2.3
+- **Static Analysis:** Error Prone 4.4.0 & NullAway 0.14.4 (JSpecify mode)
+- **Containerization:** Docker (multi-stage JDK 25 build / JRE 25 Alpine runtime) & Docker Compose
 
-# Relation of Load Balancer and Discovery Service
-- Lets say you have 100 intances of your microservice is running and registered in your
-discovery service. Load Balancer will first check in discovery service registry which instances are down or up and it will balance the load in different instances.
+## Prerequisites
 
-# Register your microservice in discovery service
-- Run this repository
-- Check this
-[microservice-discovery-client]( https://github.com/Elleined/open-feign-discovery-client)
-- After you run that when you start your microservice dicovery client it will automatically registered in this discovery service. No additional configuration needed after you do this it must work.
-// Note that the default port for discovery service are 8761 if you change it you need to add this in your microservice-discovery-client properties file
+- **JDK 25** (with `JAVA_HOME` pointing to the JDK root directory, not `bin/`)
+- **Docker** and **Docker Compose** (for production deployment)
+- **Git**
+- No global Gradle installation required — use the included Gradle Wrapper (`./gradlew` / `.\gradlew.bat`)
+
+## Project Structure
+
+```text
+api-discovery-server/
+├── .github/
+│   ├── workflows/ci.yml              # CI build, test, and Docker Hub push on main
+│   └── dependabot.yml                # Weekly Gradle, GitHub Actions, and Docker updates
+├── deployment/
+│   ├── dev/
+│   │   ├── .env.example              # Development environment template
+│   │   └── .env                      # Local dev env (gitignored, copied from .env.example)
+│   └── prod/
+│       ├── .env.example              # Production environment template
+│       ├── .env                      # Local prod env (gitignored, copied from .env.example)
+│       └── docker-compose.yaml       # Hardened production Docker Compose stack
+├── src/main/
+│   ├── java/com/elleined/api_discovery_server/
+│   │   ├── ApiDiscoveryServerApplication.java
+│   │   └── CORSConfig.java
+│   └── resources/
+│       └── application.properties
+├── build.gradle
+├── gradle.properties
+├── settings.gradle
+├── Dockerfile
+├── AGENTS.md
+└── BRIEF.md
 ```
-  eureka.client.service-url.defaultZone={http://localhost:{discoveryServicePortNumber}/eureka/}
+
+> Local `.env` files are gitignored. Always copy them from the corresponding `.env.example` template.
+
+## Configuration & Environment Variables
+
+### Application Variables
+
+| Variable | Dev Default | Prod Example | Description |
+| :--- | :--- | :--- | :--- |
+| `PORT` | `8761` | `8761` | HTTP port for the Eureka server and dashboard |
+| `LOG_LEVEL` | `DEBUG` | `INFO` | Logging level for `com.elleined.api_discovery_server` |
+| `ALLOWED_ORIGINS` | `http://localhost:3000,...` | `https://app.example.com` | Comma-separated CORS allowed origins (no spaces after commas) |
+
+### Docker Compose Variables (`deployment/prod/.env`)
+
+| Variable | Default / Example | Description |
+| :--- | :--- | :--- |
+| `IMAGE_TAG` | `latest` | Docker image tag to pull from Docker Hub |
+| `CONTAINER_NAME` | `api-discovery-server` | Container name |
+| `TZ` | `Asia/Manila` | Container timezone |
+| `UID` / `GID` | `1000` / `1000` | Host user/group IDs for non-root container execution |
+| `NETWORK_NAME` | `prod-api-discovery-server-network` | Docker bridge network name |
+
+## Setup & Running in Development Mode
+
+All environment-backed properties in `src/main/resources/application.properties` provide dev-ready defaults, so the server runs zero-config out of the box.
+
+1. Copy the development environment template:
+   - **macOS / Linux:**
+     ```bash
+     cp deployment/dev/.env.example deployment/dev/.env
+     ```
+   - **Windows (PowerShell):**
+     ```powershell
+     Copy-Item deployment/dev/.env.example deployment/dev/.env
+     ```
+2. Open the project in your IDE (e.g., IntelliJ IDEA) and configure the run configuration for `ApiDiscoveryServerApplication` to load `deployment/dev/.env`.
+3. Run `ApiDiscoveryServerApplication`.
+4. Verify the server is healthy:
+   ```text
+   http://localhost:8761/actuator/health
+   ```
+   Expected response:
+   ```json
+   {"status":"UP"}
+   ```
+5. Open the Eureka Dashboard in your browser:
+   ```text
+   http://localhost:8761
+   ```
+
+### Registering a Microservice Client
+
+Point your Spring Cloud Eureka client to this server's default zone:
+
+```properties
+eureka.client.service-url.defaultZone=http://localhost:8761/eureka/
 ```
-# How to run multiple instances of your microservice
-- [Check this stackoverflow forum](https://stackoverflow.com/questions/58348457/running-two-spring-boot-instances)
-- [Check this youtube video](https://youtu.be/diAwbLSXYTk)
+
+## Setup & Running in Production Mode (Docker)
+
+1. Copy the production environment template:
+   ```bash
+   cp deployment/prod/.env.example deployment/prod/.env
+   ```
+2. Review and update `deployment/prod/.env`:
+   - `PORT=8761` (required)
+   - `ALLOWED_ORIGINS=...` (required, comma-separated with no spaces)
+   - `IMAGE_TAG=latest`
+   - `LOG_LEVEL=INFO`
+   - `UID` and `GID`: check your host user IDs with `id -u` and `id -g` (required for running the hardened non-root `read_only: true` container)
+3. Pull and start the container from `deployment/prod/`:
+   ```bash
+   cd deployment/prod
+   docker compose pull
+   docker compose up -d
+   ```
+4. Verify the deployment:
+   ```bash
+   docker compose ps
+   docker compose logs -f
+   ```
+   Health check:
+   ```text
+   http://localhost:8761/actuator/health
+   ```
+   Expected response:
+   ```json
+   {"status":"UP"}
+   ```
+5. Day-2 operations:
+   - Stop the service:
+     ```bash
+     docker compose down
+     ```
+   - Update to a newer image:
+     ```bash
+     docker compose pull && docker compose up -d
+     ```
+
+## Access API Endpoints Easily
+
+Eureka Dashboard (Dev): `http://localhost:8761`
+
+---
+
+## Code Quality
+
+[![Quality Gate Status](https://sonarcloud.io/api/project_badges/quality_gate?project=Elleined_api-discovery-server)](https://sonarcloud.io/summary/overall?id=Elleined_api-discovery-server)
+[![Reliability Rating](https://sonarcloud.io/api/project_badges/measure?project=Elleined_api-discovery-server&metric=reliability_rating)](https://sonarcloud.io/summary/overall?id=Elleined_api-discovery-server)
+[![Maintainability Rating](https://sonarcloud.io/api/project_badges/measure?project=Elleined_api-discovery-server&metric=sqale_rating)](https://sonarcloud.io/summary/overall?id=Elleined_api-discovery-server)
+[![Security Rating](https://sonarcloud.io/api/project_badges/measure?project=Elleined_api-discovery-server&metric=security_rating)](https://sonarcloud.io/summary/overall?id=Elleined_api-discovery-server)
