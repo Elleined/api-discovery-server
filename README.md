@@ -5,7 +5,7 @@ A Spring Cloud Netflix Eureka Server for dynamic service registration and discov
 ## Tech Stack
 
 - **Java:** 25 (Eclipse Temurin)
-- **Framework:** Spring Boot 3.5.16 & Spring Cloud 2025.0.0 (`spring-cloud-starter-netflix-eureka-server`)
+- **Framework:** Spring Boot 4.2.0 & Spring Cloud 2026.0.0 (`spring-cloud-starter-netflix-eureka-server`)
 - **Build Tool:** Gradle Wrapper 9.9.4 (Groovy DSL)
 - **Key Libraries:** Spring Boot Actuator, Spring Boot Validation, Caffeine 3.2.3
 - **Static Analysis:** Error Prone 4.4.0 & NullAway 0.14.4 (JSpecify mode)

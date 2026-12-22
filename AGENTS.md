@@ -5,7 +5,7 @@ Instructions for AI coding agents working in `api-discovery-server`.
 ## Stack & Commands
 
 - **Java:** 25 (toolchain enforced via `build.gradle`; ensure `JAVA_HOME` points to JDK root, not `bin/`)
-- **Framework:** Spring Boot `3.5.16`, Spring Cloud `2025.0.0` (Netflix Eureka Server)
+- **Framework:** Spring Boot `4.2.0`, Spring Cloud `2026.0.0` (Netflix Eureka Server)
 - **Build tool:** Gradle Wrapper `9.9.4` (Groovy DSL)
 - **Build & verify:**
   - Windows: `.\gradlew.bat build --no-daemon`
@@ -30,5 +30,5 @@ Instructions for AI coding agents working in `api-discovery-server`.
 
 ## Testing & Skills
 
-- Test dependencies use JUnit 5 (`spring-boot-starter-test` + `junit-platform-launcher`).
-- Companion project skills are installed under `.agents/skills/` (e.g., `java-springboot`, `spring-boot-testing`, `java-junit`, `springboot-security`, `standardizing-spring-boot-repo`). Read the relevant skill before making significant changes.
+- Test dependencies use JUnit 5 with modular Spring Boot 4 `*-test` starters (`spring-boot-starter-test`, `spring-boot-starter-actuator-test`, `spring-boot-starter-webmvc-test`, `spring-boot-starter-validation-test`, and `junit-platform-launcher`).
+- Companion project skills are installed under `.agents/skills/` (e.g., `java-springboot`, `spring-boot-testing`, `java-junit`, `springboot-security`). Read the relevant skill before making significant changes.
