@@ -5,8 +5,8 @@ Instructions for AI coding agents working in `api-discovery-server`.
 ## Stack & Commands
 
 - **Java:** 25 (toolchain enforced via `build.gradle`; ensure `JAVA_HOME` points to JDK root, not `bin/`)
-- **Framework:** Spring Boot `4.2.0`, Spring Cloud `2026.0.0` (Netflix Eureka Server)
-- **Build tool:** Gradle Wrapper `9.9.4` (Groovy DSL)
+- **Framework:** Spring Boot 4.x & Spring Cloud Netflix Eureka Server (see `build.gradle` for exact versions)
+- **Build tool:** Gradle Wrapper (Groovy DSL)
 - **Build & verify:**
   - Windows: `.\gradlew.bat build --no-daemon`
   - macOS / Linux: `./gradlew build --no-daemon`
@@ -15,10 +15,12 @@ Instructions for AI coding agents working in `api-discovery-server`.
 
 - Base package: `com.elleined.api_discovery_server`
 - Keep the server self-contained (`eureka.client.fetch-registry=false`, `eureka.client.register-with-eureka=false`).
-- Use constructor injection and explicit `HttpMethod.<METHOD>.name()` values in `CORSConfig`.
-- Keep `ALLOWED_ORIGINS` comma-separated **with no spaces** because `@Value("#{'${allowed-origins}'.split(',')}")` does not trim whitespace.
-- Keep `spring.threads.virtual.enabled=true` and read-only Actuator exposure (`health,info`).
+- Use constructor injection and explicit `HttpMethod.<METHOD>.name()` values in `CORSConfig` (`GET`, `OPTIONS`).
+- `CORSConfig` trims whitespace and filters blank entries from `ALLOWED_ORIGINS`.
+- Keep Actuator CORS (`management.endpoints.web.cors.*`) aligned with `allowed-origins` because `WebMvcConfigurer` does not cover `/actuator/**`.
+- Keep `spring.threads.virtual.enabled=true`, read-only Actuator exposure (`health,info`), and `management.endpoint.health.show-details=${HEALTH_SHOW_DETAILS:never}`.
 - Maintain `bootJar.archiveFileName = "${project.name}.jar"` with plain `jar` disabled so `build/libs/` contains only `api-discovery-server.jar`.
+- Keep Error Prone and NullAway (`JSpecifyMode=true`, disabled on tests) enabled in `build.gradle`.
 
 ## Critical Invariants & Security
 

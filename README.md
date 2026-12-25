@@ -28,10 +28,11 @@ A discovery server acts as a central, live registry of all running service insta
 ## Tech Stack
 
 - **Java:** 25 (Eclipse Temurin)
-- **Framework:** Spring Boot 4.2.0 & Spring Cloud 2026.0.0 (`spring-cloud-starter-netflix-eureka-server`)
-- **Build Tool:** Gradle Wrapper 9.9.4 (Groovy DSL)
-- **Key Libraries:** Spring Boot Actuator, Spring Boot Validation, Caffeine 3.2.3
-- **Containerization:** Docker (multi-stage JDK 25 build / JRE 25 Alpine runtime) & Docker Compose
+- **Framework:** Spring Boot 4.x & Spring Cloud Netflix Eureka Server (see `build.gradle` for exact versions)
+- **Build Tool:** Gradle Wrapper (Groovy DSL)
+- **Key Libraries:** Spring Boot Actuator
+- **Static Analysis:** Error Prone & NullAway (JSpecify mode)
+- **Containerization:** Docker (`eclipse-temurin:25-jre-alpine`) & Docker Compose
 
 ## Prerequisites
 
@@ -78,8 +79,9 @@ api-discovery-server/
 | Variable | Dev Default | Prod Example | Description |
 | :--- | :--- | :--- | :--- |
 | `PORT` | `8761` | `8761` | HTTP port for the Eureka server and dashboard |
-| `LOG_LEVEL` | `DEBUG` | `INFO` | Logging level for `com.elleined.api_discovery_server` |
-| `ALLOWED_ORIGINS` | `http://localhost:3000,...` | `https://app.example.com` | Comma-separated CORS allowed origins (no spaces after commas) |
+| `LOG_LEVEL` | `DEBUG` (default `INFO`) | `INFO` | Logging level for `com.elleined.api_discovery_server` |
+| `HEALTH_SHOW_DETAILS` | `always` (default `never`) | `never` | Controls Actuator `/actuator/health` detail visibility |
+| `ALLOWED_ORIGINS` | `http://localhost:3000,...` | `https://app.example.com` | Comma-separated CORS allowed origins (trimmed automatically) |
 
 ### Docker Compose Variables (`deployment/prod/.env`)
 
