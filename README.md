@@ -81,7 +81,8 @@ api-discovery-server/
 | `PORT` | `8761` | `8761` | HTTP port for the Eureka server and dashboard |
 | `LOG_LEVEL` | `DEBUG` (default `INFO`) | `INFO` | Logging level for `com.elleined.api_discovery_server` |
 | `HEALTH_SHOW_DETAILS` | `always` (default `never`) | `never` | Controls Actuator `/actuator/health` detail visibility |
-| `ALLOWED_ORIGINS` | `http://localhost:3000,...` | `https://app.example.com` | Comma-separated CORS allowed origins (trimmed automatically) |
+| `ALLOWED_ORIGINS` | See `application.properties` / `deployment/dev/.env.example` | `https://app.example.com` | Comma-separated CORS allowed origins (no spaces; `*` is incompatible with `allowCredentials(true)`) |
+| `ALLOWED_METHODS` | `GET,OPTIONS` | `GET,OPTIONS` | Comma-separated CORS allowed HTTP methods (trimmed automatically) |
 
 ### Docker Compose Variables (`deployment/prod/.env`)
 

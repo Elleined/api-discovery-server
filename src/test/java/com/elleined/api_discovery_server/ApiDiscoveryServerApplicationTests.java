@@ -7,7 +7,10 @@ import org.springframework.core.env.Environment;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+@SpringBootTest(
+        webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
+        properties = "logging.level.com.netflix.discovery.shared.transport.jersey3.EurekaJersey3ClientImpl=OFF"
+)
 class ApiDiscoveryServerApplicationTests {
 
     @Autowired

@@ -8,7 +8,7 @@
 
 - **Eureka Dashboard:** `GET /` (default port `8761`) — shows registered instances, status, and renewal metrics.
 - **Eureka Client Registry API:** `/eureka/**` — used by discovery clients to register, renew heartbeats, fetch the registry, and deregister.
-- **Actuator Health & Info:** `GET /actuator/health` and `GET /actuator/info` (read-only access, full health details).
+- **Actuator Health & Info:** `GET /actuator/health` and `GET /actuator/info` (read-only access; health details controlled by `HEALTH_SHOW_DETAILS`, default `never`).
 
 ## Key Design Decisions
 
@@ -22,5 +22,5 @@
 - **Dev:** Copy `deployment/dev/.env.example` to `deployment/dev/.env` and run `ApiDiscoveryServerApplication` from your IDE on port `8761`.
 - **Prod:** Copy `deployment/prod/.env.example` to `deployment/prod/.env`, set `PORT`, `ALLOWED_ORIGINS`, `UID`/`GID`, and run `docker compose pull && docker compose up -d` in `deployment/prod/`.
 - **Gotchas:**
-  - Actuator CORS is configured separately from `CORSConfig` via `management.endpoints.web.cors.*`.
+  - Actuator CORS is configured separately from `CORSConfig` via `management.endpoints.web.cors.*` (which binds properties directly rather than via `CORSConfig.transform(...)`), so avoid spaces after commas in `ALLOWED_ORIGINS` and `ALLOWED_METHODS`.
   - Ensure `JAVA_HOME` points to the JDK 25 root directory (not `bin/`).
