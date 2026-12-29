@@ -12,15 +12,15 @@
 
 ## Key Design Decisions
 
-- **Java 25 + Spring Boot 4.2.0 + Spring Cloud 2026.0.0 + Virtual Threads:** Running on Spring Framework 7.1 and Apache Tomcat 11 with virtual threads enabled.
+- **Java 25 + Spring Boot 4.x + Spring Cloud Eureka + Virtual Threads:** Running on Spring Framework 7 and Apache Tomcat 11 with virtual threads enabled (see `build.gradle` for exact versions).
 - **Self-preservation as standalone registry:** `fetch-registry=false` and `register-with-eureka=false` prevent the server from attempting to register with itself.
-- **Hardened production Docker Compose:** Multi-stage Alpine build (`jdk` -> `jre`), non-root user, read-only root filesystem, dropped Linux capabilities, tmpfs `/tmp`, resource limits, and `wget -q -O /dev/null` healthcheck against `127.0.0.1`.
-- **Zero-config local dev:** All env-backed settings in `application.properties` fall back to sensible defaults (`PORT:8761`, `LOG_LEVEL:DEBUG`, standard frontend `ALLOWED_ORIGINS`).
+- **Hardened production Docker Compose:** Alpine JRE 25 image (`eclipse-temurin:25-jre-alpine`), non-root user, read-only root filesystem, dropped Linux capabilities, tmpfs `/tmp`, resource limits, and `wget -q -O /dev/null` healthcheck against `127.0.0.1`.
+- **Safe defaults:** `PORT:8761`, `LOG_LEVEL:INFO`, `HEALTH_SHOW_DETAILS:never`, and standard frontend `ALLOWED_ORIGINS` (dev `.env.example` enables `DEBUG` logging and detailed health output).
 
 ## Operations Snapshot
 
 - **Dev:** Copy `deployment/dev/.env.example` to `deployment/dev/.env` and run `ApiDiscoveryServerApplication` from your IDE on port `8761`.
 - **Prod:** Copy `deployment/prod/.env.example` to `deployment/prod/.env`, set `PORT`, `ALLOWED_ORIGINS`, `UID`/`GID`, and run `docker compose pull && docker compose up -d` in `deployment/prod/`.
 - **Gotchas:**
-  - `ALLOWED_ORIGINS` must have no spaces after commas.
+  - Actuator CORS is configured separately from `CORSConfig` via `management.endpoints.web.cors.*`.
   - Ensure `JAVA_HOME` points to the JDK 25 root directory (not `bin/`).

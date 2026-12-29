@@ -6,13 +6,18 @@ import org.springframework.http.HttpMethod;
 import org.springframework.web.servlet.config.annotation.CorsRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
+import java.util.Arrays;
+
 @Configuration
 public class CORSConfig implements WebMvcConfigurer {
 
     private final String[] allowedOrigins;
 
-    public CORSConfig(@Value("#{'${allowed-origins}'.split(',')}") String[] allowedOrigins) {
-        this.allowedOrigins = allowedOrigins;
+    public CORSConfig(@Value("${allowed-origins}") String allowedOrigins) {
+        this.allowedOrigins = Arrays.stream(allowedOrigins.split(","))
+                .map(String::trim)
+                .filter(origin -> !origin.isEmpty())
+                .toArray(String[]::new);
     }
 
     @Override
@@ -21,10 +26,6 @@ public class CORSConfig implements WebMvcConfigurer {
                 .allowedOrigins(this.allowedOrigins)
                 .allowedMethods(
                         HttpMethod.GET.name(),
-                        HttpMethod.POST.name(),
-                        HttpMethod.PUT.name(),
-                        HttpMethod.PATCH.name(),
-                        HttpMethod.DELETE.name(),
                         HttpMethod.OPTIONS.name()
                 )
                 .allowedHeaders("*")
