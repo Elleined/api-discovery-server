@@ -47,25 +47,6 @@ class CORSConfigTest {
     }
 
     @Test
-    void addCorsMappings_trimsWhitespaceAndIgnoresBlankEntries() {
-        // Arrange
-        CORSConfig config = new CORSConfig(
-                List.of(" https://a.example.com ", " ", " https://b.example.com ", ""),
-                List.of(" GET ", "  ", " OPTIONS ")
-        );
-        CapturingCorsRegistry registry = new CapturingCorsRegistry();
-
-        // Act
-        config.addCorsMappings(registry);
-
-        // Assert
-        CorsConfiguration cors = registry.getCapturedConfigurations().get("/**");
-        assertThat(cors).isNotNull();
-        assertThat(cors.getAllowedOrigins()).containsExactly("https://a.example.com", "https://b.example.com");
-        assertThat(cors.getAllowedMethods()).containsExactly(HttpMethod.GET.name(), HttpMethod.OPTIONS.name());
-    }
-
-    @Test
     void addCorsMappings_singleOrigin_registersOnlyThatOrigin() {
         // Arrange
         CORSConfig config = new CORSConfig(
@@ -85,9 +66,9 @@ class CORSConfigTest {
     }
 
     @Test
-    void addCorsMappings_blankOrigins_registersEmptyAllowedOrigins() {
+    void addCorsMappings_emptyLists_registersEmptyAllowedOriginsAndMethods() {
         // Arrange
-        CORSConfig config = new CORSConfig(List.of("   ", ""), List.of("  ", ""));
+        CORSConfig config = new CORSConfig(List.of(), List.of());
         CapturingCorsRegistry registry = new CapturingCorsRegistry();
 
         // Act

@@ -16,7 +16,6 @@ Instructions for AI coding agents working in `api-discovery-server`.
 - Base package: `com.elleined.api_discovery_server`
 - Keep the server self-contained (`eureka.client.fetch-registry=false`, `eureka.client.register-with-eureka=false`).
 - Use constructor injection in `CORSConfig` with `@Value("${allowed-origins:}") List<String>` and `@Value("${allowed-methods:}") List<String>` (`GET,OPTIONS`).
-- `CORSConfig` trims whitespace and filters blank entries from both `ALLOWED_ORIGINS` and `ALLOWED_METHODS` via `transform(List<String>)`.
 - Keep Actuator CORS (`management.endpoints.web.cors.*`) aligned with `allowed-origins` and `allowed-methods` because `WebMvcConfigurer` does not cover `/actuator/**`.
 - Keep `spring.threads.virtual.enabled=true`, read-only Actuator exposure (`health,info`), and `management.endpoint.health.show-details=${HEALTH_SHOW_DETAILS:never}`.
 - Maintain `bootJar.archiveFileName = "${project.name}.jar"` with plain `jar` disabled so `build/libs/` contains only `api-discovery-server.jar`.

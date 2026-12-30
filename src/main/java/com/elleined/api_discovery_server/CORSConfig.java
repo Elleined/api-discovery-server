@@ -1,42 +1,33 @@
 package com.elleined.api_discovery_server;
 
-import java.util.List;
-import java.util.Objects;
-
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.web.servlet.config.annotation.CorsRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
+import java.util.List;
+
 @Configuration
 public class CORSConfig implements WebMvcConfigurer {
 
-    private final String[] allowedOrigins;
-    private final String[] allowedMethods;
+    private final List<String> allowedOrigins;
+    private final List<String> allowedMethods;
 
     public CORSConfig(
             @Value("${allowed-origins:}") List<String> allowedOrigins,
             @Value("${allowed-methods:}") List<String> allowedMethods
     ) {
-        this.allowedOrigins = this.transform(allowedOrigins);
-        this.allowedMethods = this.transform(allowedMethods);
+        this.allowedOrigins = allowedOrigins;
+        this.allowedMethods = allowedMethods;
     }
 
     @Override
     public void addCorsMappings(CorsRegistry registry) {
-        Objects.requireNonNull(registry, "registry must not be null");
         registry.addMapping("/**")
-                .allowedOrigins(this.allowedOrigins)
-                .allowedMethods(this.allowedMethods)
+                .allowedOrigins(this.allowedOrigins.toArray(String[]::new))
+                .allowedMethods(this.allowedMethods.toArray(String[]::new))
                 .allowedHeaders("*")
                 .allowCredentials(true)
                 .maxAge(3600); // 1 hour
-    }
-
-    private String[] transform(List<String> values) {
-        return values.stream()
-                .map(String::trim)
-                .filter(value -> !value.isEmpty())
-                .toArray(String[]::new);
     }
 }
